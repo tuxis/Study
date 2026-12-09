@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-size="m">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TuXisStudy – Markdown Practice Exams</title>
+<meta name="claude:search" content="TuXisStudy turns Markdown study guides into private practice exams that run in the browser. Paste or upload Markdown with checkbox answers, then take a timed exam or an instant-feedback study session, review mistakes and track scores. Mobile-first with light and dark themes; similar to a flashcard or quiz app.">
+<meta name="theme-color" content="#050b16">
+<meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TuXisStudy">
+<style>
+:root{--bg:#eaf1f8;--card:#fff;--fg:#0b1a2b;--mut:#587089;--line:#c9d8e6;--pri:#0891b2;--prifg:#fff;--tint:#e0f4fa;--ok:#047857;--okbg:#d1fae5;--bad:#be123c;--badbg:#ffe4e6;--warn:#b45309;--warnbg:#fef3c7;--hdr:#06182b;--glow:rgba(8,145,178,.25);--acc2:#7c3aed;--sh:0 1px 2px rgba(6,24,43,.06),0 6px 18px rgba(6,24,43,.07)}
+[data-theme=dark]{--bg:#04070d;--card:#0a1322;--fg:#dff3ff;--mut:#7f9bb5;--line:#16324d;--pri:#22d3ee;--prifg:#03131c;--tint:#0d2238;--ok:#34d399;--okbg:#07261d;--bad:#fb7185;--badbg:#2e0e18;--warn:#fbbf24;--warnbg:#2c2008;--hdr:#050b16;--glow:rgba(34,211,238,.35);--acc2:#a78bfa;--sh:0 0 0 1px rgba(34,211,238,.04),0 8px 24px rgba(0,0,0,.45)}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+html[data-size=s]{font-size:14.5px}html[data-size=l]{font-size:18.5px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;min-height:100dvh}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select,textarea{font:inherit;color:inherit}
+h1{font-size:1.5rem;margin:.2rem 0 .4rem}h2{font-size:1.2rem;margin:.2rem 0 .5rem}h3{font-size:1.05rem;margin:0 0 .2rem}
+p{margin:.4rem 0}.mut{color:var(--mut)}small{font-size:.82rem}
+code{font:.88em ui-monospace,Menlo,Consolas,monospace;background:var(--tint);padding:.1em .35em;border-radius:5px}
+pre{background:var(--tint);padding:.8rem;border-radius:10px;overflow-x:auto;margin:.6rem 0}pre code{background:none;padding:0}
+a{color:var(--pri)}
+.hdr{background:var(--hdr);color:#fff;padding:calc(.6rem + env(safe-area-inset-top)) calc(1rem + env(safe-area-inset-right)) .6rem calc(1rem + env(safe-area-inset-left));display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:20}
+.logo{font-weight:800;letter-spacing:-.02em;font-size:1.2rem;display:flex;align-items:center;gap:.5rem}
+.logo i{background:#fff;color:var(--hdr);border-radius:8px;width:28px;height:28px;display:grid;place-items:center;font-style:normal;font-size:.95rem}
+.tabs{display:flex;gap:.25rem;margin-left:auto}
+.tab{background:none;border:0;color:#cbd5e1;padding:.5rem .8rem;border-radius:10px;display:flex;gap:.4rem;align-items:center;cursor:pointer}
+.tab.on{background:rgba(255,255,255,.15);color:#fff}
+.bnav{display:none}
+main{max-width:860px;margin:0 auto;padding:1rem calc(1rem + env(safe-area-inset-right)) calc(6rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem;box-shadow:var(--sh);margin:.8rem 0}
+.exam{display:flex;flex-direction:column;gap:.8rem}.meta{color:var(--mut);font-size:.88rem;margin:.2rem 0}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.row.end{justify-content:flex-end;margin-top:1rem}.grow{flex:1;min-width:0}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:.65rem 1rem;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;font-weight:600}
+.btn.pri{background:var(--pri);color:var(--prifg);border-color:var(--pri)}
+.btn.ghost{background:none;border-color:transparent}.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:active{transform:scale(.98)}
+.btn.file{cursor:pointer}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+textarea,input[type=number],select,input[type=text]{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:.7rem .8rem;min-height:44px}
+textarea{min-height:46vh;font:.9rem/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical;margin:.8rem 0 .4rem}
+.fld{display:flex;flex-direction:column;gap:.3rem;margin:.9rem 0;font-weight:600}.fld small{font-weight:400}
+.preview{font-size:.92rem;padding:.7rem .9rem;border-radius:12px;background:var(--tint)}
+.preview.err{background:var(--badbg);color:var(--bad)}.preview ul{margin:.3rem 0 0;padding-left:1.2rem;color:var(--warn)}
+details.help{margin-top:1rem}details summary{cursor:pointer;font-weight:600;padding:.4rem 0}
+.empty{text-align:center;padding:2.5rem 1rem}.empty .row{justify-content:center}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border:0}.setrow select,.setrow input[type=number]{width:auto;min-width:110px}
+.sw{position:relative;width:52px;height:30px;flex:none}.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:30px;transition:.15s}
+.sw span:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked+span{background:var(--pri)}.sw input:checked+span:after{left:25px}
+.sw input:focus-visible+span{outline:3px solid var(--pri);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.8rem 0}
+.seg label{border:2px solid var(--line);border-radius:12px;padding:.7rem;cursor:pointer;display:block}
+.seg label:has(input:checked){border-color:var(--pri);background:var(--tint)}
+.seg input{position:absolute;opacity:0}.seg span{display:block;font-weight:700}.seg small{display:block;font-weight:400;color:var(--mut)}
+.seg label:has(input:focus-visible){outline:3px solid var(--pri)}
+#modal{position:fixed;inset:0;background:rgba(2,6,23,.55);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+#modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:1.2rem 1.2rem calc(1.2rem + env(safe-area-inset-bottom));max-height:90dvh;overflow:auto}
+#toast{position:fixed;left:50%;bottom:calc(6rem + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:.6rem 1rem;border-radius:12px;z-index:60;display:none;max-width:90vw;font-size:.92rem}
+.qh{position:sticky;top:0;z-index:20;background:var(--hdr);color:#fff;padding:calc(.5rem + env(safe-area-inset-top)) calc(.8rem + env(safe-area-inset-right)) .5rem calc(.8rem + env(safe-area-inset-left));display:flex;align-items:center;gap:.6rem}
+.qh .btn{background:rgba(255,255,255,.12);border-color:transparent;color:#fff;min-height:40px;padding:.4rem .7rem}
+.qh .ttl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.prog{height:4px;background:var(--line)}.prog i{display:block;height:100%;background:var(--pri);transition:width .2s}
+.qtxt{font-size:1.1rem;font-weight:600}.qtxt p:first-child{margin-top:0}
+.hint{font-size:.85rem;color:var(--mut);margin:.2rem 0 .8rem}
+.opt{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.8rem;margin:.5rem 0;min-height:54px;cursor:pointer}
+.opt .ltr{width:30px;height:30px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font-weight:700;font-size:.85rem;flex:none}
+.opt .txt{flex:1;min-width:0;overflow-wrap:anywhere}.opt .mk{font-weight:800;font-size:1.1rem}
+.opt.sel{border-color:var(--pri);background:var(--tint)}.opt.sel .ltr{background:var(--pri);color:var(--prifg)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .ltr{background:var(--ok);color:#fff}.opt.ok .mk{color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .ltr{background:var(--bad);color:#fff}.opt.bad .mk{color:var(--bad)}
+.opt:disabled{cursor:default;color:var(--fg)}
+.banner{padding:.6rem .9rem;border-radius:12px;font-weight:700;margin:.8rem 0 .4rem}
+.banner.ok{background:var(--okbg);color:var(--ok)}.banner.bad{background:var(--badbg);color:var(--bad)}.banner.na{background:var(--warnbg);color:var(--warn)}
+.expl{border-left:4px solid var(--pri);background:var(--tint);padding:.5rem .9rem;border-radius:0 12px 12px 0;margin:.6rem 0;font-size:.95rem}
+.abar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:.6rem calc(1rem + env(safe-area-inset-right)) calc(.6rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));z-index:25}
+.abar .in{max-width:860px;margin:0 auto;display:flex;gap:.5rem}.abar .btn{flex:1}.abar .btn.sm{flex:0 0 auto}
+.flagon{color:var(--warn);border-color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:.5rem;margin:.8rem 0}
+.grid button{min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;position:relative}
+.grid button.ans{background:var(--tint);border-color:var(--pri)}.grid button.cur{outline:3px solid var(--pri)}
+.grid button.fl:after{content:"⚑";position:absolute;top:0;right:4px;font-size:.7rem;color:var(--warn)}
+.score{text-align:center;padding:1.4rem 1rem}.score .big{font-size:3.2rem;font-weight:800;line-height:1.1}
+.score .pass{color:var(--ok)}.score .fail{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:1rem}.stats div{background:var(--tint);border-radius:12px;padding:.6rem}.stats b{display:block;font-size:1.2rem}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:.4rem .9rem;min-height:40px;cursor:pointer;font-weight:600}
+.chip.on{background:var(--pri);color:var(--prifg);border-color:var(--pri)}
+.rv .tag{font-size:.78rem;font-weight:700;padding:.15rem .5rem;border-radius:8px;margin-left:.4rem}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}.tag.na{background:var(--warnbg);color:var(--warn)}
+.rv .opt{cursor:default;min-height:0;padding:.55rem .7rem}.rv .opt .you{font-size:.75rem;color:var(--mut);white-space:nowrap}
+@media(min-width:720px){
+ #modal{align-items:center}.sheet{border-radius:20px}
+ .exam{flex-direction:row;align-items:center}
+ #toast{bottom:2rem}
+}
+@media(max-width:719px){
+ .tabs{display:none}
+ .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:.3rem 0 calc(.3rem + env(safe-area-inset-bottom));z-index:30}
+ .bnav .tab{flex:1;flex-direction:column;gap:.1rem;color:var(--mut);font-size:.72rem;border-radius:0;min-height:48px;justify-content:center}
+ .bnav .tab.on{background:none;color:var(--pri)}
+ body[data-view=quiz] .bnav,body[data-view=quiz] .hdr{display:none}
+ .exam .row .btn{flex:1}
+}
+body[data-view=quiz] .hdr{display:none}
+
+/* ---- high-tech theme ---- */
+:root{--disp:Orbitron,"Eurostile","Bahnschrift",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+body{background:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;background-attachment:fixed;background-blend-mode:soft-light}
+[data-theme=dark] body{background-image:radial-gradient(900px 500px at 85% -10%,rgba(167,139,250,.14),transparent 60%),radial-gradient(800px 500px at -10% 10%,rgba(34,211,238,.12),transparent 60%),linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);background-size:auto,auto,44px 44px,44px 44px;background-blend-mode:normal}
+h1,h2{font-family:var(--disp);letter-spacing:.04em;text-transform:uppercase;font-size:1.25rem}
+h1:before,h2:before{content:"// ";color:var(--pri)}
+h3{font-family:var(--mono);font-weight:600}
+.meta,.hint,.chip,.stats b,#tm,.ttl,.preview,textarea,.tag,.ltr{font-family:var(--mono)}
+.hdr{background:linear-gradient(90deg,var(--hdr),#0b1a33);border-bottom:1px solid var(--pri);box-shadow:0 0 18px var(--glow)}
+.logo{font-family:var(--disp);font-weight:800;letter-spacing:.06em;font-size:1.1rem}
+.logo b{color:#22d3ee;font-weight:800;text-shadow:0 0 10px rgba(34,211,238,.7)}
+.logo i{background:transparent;color:#22d3ee;border:1.5px solid #22d3ee;border-radius:6px;font-family:var(--mono);font-weight:700;font-size:.8rem;width:34px;height:28px;box-shadow:0 0 10px rgba(34,211,238,.5),inset 0 0 8px rgba(34,211,238,.25)}
+.tab.on{background:rgba(34,211,238,.14);color:#22d3ee;box-shadow:inset 0 -2px 0 #22d3ee}
+.card{border-color:var(--line);border-left:3px solid var(--pri);box-shadow:var(--sh);position:relative}
+[data-theme=dark] .card:hover{box-shadow:0 0 0 1px var(--pri),0 0 22px var(--glow)}
+.btn{text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;font-weight:700;transition:box-shadow .15s,transform .1s,border-color .15s}
+.btn:hover:not(:disabled){border-color:var(--pri);box-shadow:0 0 12px var(--glow)}
+.btn.pri{background:linear-gradient(135deg,var(--pri),#3b82f6);border-color:transparent;box-shadow:0 0 14px var(--glow)}
+[data-theme=dark] .btn.pri{background:linear-gradient(135deg,#22d3ee,#6366f1);color:#03131c}
+.btn.danger{color:var(--bad)}
+.opt{background:var(--card);border-radius:10px;font-family:var(--mono);font-size:.93rem}
+.opt:hover:not(:disabled){border-color:var(--pri);box-shadow:0 0 14px var(--glow)}
+.opt .ltr{border-radius:6px;border:1px solid var(--pri);background:transparent;color:var(--pri)}
+.opt.sel{box-shadow:0 0 16px var(--glow)}.opt.sel .ltr{background:var(--pri);color:var(--prifg)}
+.opt.ok{box-shadow:0 0 14px rgba(52,211,153,.3)}.opt.ok .ltr{border-color:var(--ok)}.opt.bad .ltr{border-color:var(--bad)}
+.qtxt{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.prog{background:var(--line);height:5px}.prog i{background:linear-gradient(90deg,#22d3ee,#a78bfa);box-shadow:0 0 10px var(--glow)}
+.qh{background:linear-gradient(90deg,var(--hdr),#0b1a33);border-bottom:1px solid var(--pri)}
+.qh #tm{color:#22d3ee;text-shadow:0 0 8px rgba(34,211,238,.6)}
+.abar,.bnav{background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--pri)}
+.expl{border-left-color:var(--acc2)}
+.score .big{font-family:var(--disp);text-shadow:0 0 24px currentColor}
+.stats div{border:1px solid var(--line)}
+.chip.on{box-shadow:0 0 12px var(--glow)}
+.preview{border:1px dashed var(--pri)}
+textarea,input[type=number],select{background:var(--card);border-color:var(--line)}
+textarea:focus,input:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--glow);outline:none}
+.sheet{border:1px solid var(--pri);box-shadow:0 0 30px var(--glow)}
+.grid button.ans{box-shadow:0 0 10px var(--glow)}
+.banner{font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-size:.85rem}
+@media(max-width:719px){.bnav .tab.on{color:var(--pri);box-shadow:inset 0 2px 0 var(--pri)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="lib">
+<header class="hdr"><div class="logo"><i>&gt;_</i><span>TuXis<b>Study</b></span></div><nav class="tabs" id="tabs" aria-label="Main"></nav></header>
+<main id="app" tabindex="-1"><p class="mut">Loading TuXisStudy…</p></main>
+<nav class="bnav" id="bnav" aria-label="Main"></nav>
+<div id="modal" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BT='`',FENCE=BT+BT+BT;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- storage (falls back to memory if the browser blocks it) ---------- */
+const mem={};
+const store={
+ get(k,d){try{const v=localStorage.getItem('studymd:'+k);if(v!=null)return JSON.parse(v)}catch(e){}return k in mem?mem[k]:d},
+ set(k,v){mem[k]=v;try{localStorage.setItem('studymd:'+k,JSON.stringify(v))}catch(e){}}
+};
+
+/* ---------- Markdown rendering (safe: everything is escaped first) ---------- */
+function inline(s){
+ const codes=[];
+ s=String(s).replace(/`([^`]+)`/g,(m,c)=>{codes.push(c);return '\u0000'+(codes.length-1)+'\u0000'});
+ s=esc(s)
+  .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+  .replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>')
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+ return s.replace(/\u0000(\d+)\u0000/g,(m,n)=>'<code>'+esc(codes[n])+'</code>');
+}
+function md(src){
+ const L=String(src).replace(/\r/g,'').split('\n');let out='',para=[],list=[],i=0;
+ const fp=()=>{if(para.length){out+='<p>'+inline(para.join('\n')).replace(/\n/g,'<br>')+'</p>';para=[]}};
+ const fl=()=>{if(list.length){out+='<ul>'+list.map(x=>'<li>'+inline(x)+'</li>').join('')+'</ul>';list=[]}};
+ while(i<L.length){
+  const l=L[i];
+  if(/^\s*```/.test(l)){fp();fl();const code=[];i++;while(i<L.length&&!/^\s*```/.test(L[i])){code.push(L[i]);i++}i++;out+='<pre><code>'+esc(code.join('\n'))+'</code></pre>';continue}
+  const b=l.match(/^\s*[-*]\s+(.*)/);
+  if(b){fp();list.push(b[1]);i++;continue}
+  if(!l.trim()){fp();fl();i++;continue}
+  fl();para.push(l);i++;
+ }
+ fp();fl();return out;
+}
+
+/* ---------- Markdown exam parser ---------- */
+const ANS=/^\s*\**(?:correct\s+answers?|answers?|ans)\**\s*[:：]\s*\**(.*?)\**\s*$/i;
+const EXP=/^\s*\**(?:explanation|rationale|why|reason)\**\s*[:：]\s*(.*)$/i;
+function parse(text){
+ const L=String(text).replace(/\r/g,'').split('\n');
+ let title='',desc=[],qs=[],cur=null,fence=false,warn=[],skipped=0,m;
+ const fin=()=>{if(!cur)return;const c=cur;cur=null;const r=build(c);if(r.q)qs.push(r.q);else if(!r.silent){skipped++;if(warn.length<8)warn.push(r.w)}};
+ const newQ=t=>{fin();cur={body:[t],ch:[],ex:[],ans:'',st:'b'}};
+ const addText=line=>{
+  if(!cur)return;
+  if(cur.st==='x')cur.ex.push(line);
+  else if(cur.st==='b')cur.body.push(line);
+  else if(/^(\s{2,}|\t)\S/.test(line)&&cur.ch.length)cur.ch[cur.ch.length-1].t+=' '+line.trim();
+  else if(line.trim()){cur.st='x';cur.ex.push(line)}
+ };
+ for(const line of L){
+  if(/^\s*```/.test(line)){fence=!fence;addText(line);continue}
+  if(fence){addText(line);continue}
+  if(m=line.match(/^#\s+(.*)/)){if(!title)title=m[1].trim();fin();continue}
+  if(m=line.match(/^#{2,4}\s+(.*)/)){newQ(m[1].trim());continue}
+  if(m=line.match(/^\s{0,3}\d{1,3}[.)]\s+(.*)/)){if(!cur||cur.ch.length){newQ(m[1]);continue}}
+  if(!cur){if(line.trim())desc.push(line.trim());continue}
+  if(m=line.match(/^\s*[-*+]\s+\[([ xX])\]\s*(.*)/)){cur.ch.push({t:m[2].trim(),ok:m[1]!==' '});cur.st='c';continue}
+  if(cur.st!=='x'&&(m=line.match(/^\s*\(?([A-Ha-h])[.)]\s+(.*)/))){cur.ch.push({t:m[2].trim(),ok:false});cur.st='c';continue}
+  if(m=line.match(ANS)){cur.ans=m[1];cur.st='x';continue}
+  if(m=line.match(EXP)){cur.st='x';cur.ex.push(m[1]);continue}
+  if(m=line.match(/^\s*>\s?(.*)/)){if(cur.ch.length||cur.st==='x'){cur.st='x';cur.ex.push(m[1])}else cur.body.push(line);continue}
+  addText(line);
+ }
+ fin();
+ return{title,desc:desc.join(' ').slice(0,300),qs,warn,skipped};
+}
+function build(c){
+ const body=c.body.join('\n').trim();
+ const ch=c.ch.filter(x=>x.t);
+ if(ch.length===0)return{silent:true};
+ const label=body.replace(/\s+/g,' ').slice(0,50);
+ if(ch.length<2)return{w:'Needs at least 2 choices: "'+label+'"'};
+ if(!ch.some(x=>x.ok)&&c.ans){
+  const toks=c.ans.replace(/[().]/g,'').split(/[\s,;&\/]+|\band\b/i).filter(Boolean);
+  if(toks.length&&toks.every(t=>/^[A-Ha-h]$/.test(t)))toks.forEach(t=>{const k=t.toUpperCase().charCodeAt(0)-65;if(ch[k])ch[k].ok=true});
+  else ch.forEach(x=>{if(x.t.toLowerCase()===c.ans.trim().toLowerCase())x.ok=true});
+ }
+ const n=ch.filter(x=>x.ok).length;
+ if(!n)return{w:'No correct answer marked: "'+label+'"'};
+ return{q:{q:body,choices:ch,expl:c.ex.join('\n').trim(),multi:n>1}};
+}
+
+/* ---------- sample exam ---------- */
+const SAMPLE=[
+'# Sample: Networking Basics',
+'A short sample exam showing the supported question styles.',
+'',
+'## Which layer of the OSI model does a router operate at?',
+'- [ ] Layer 2 (Data Link)',
+'- [x] Layer 3 (Network)',
+'- [ ] Layer 4 (Transport)',
+'- [ ] Layer 7 (Application)',
+'',
+'> Routers forward packets using IP addresses, which live at **Layer 3**.',
+'',
+'## Which of these are private IPv4 ranges? (Select all that apply)',
+'- [x] 10.0.0.0/8',
+'- [ ] 8.8.8.0/24',
+'- [x] 192.168.0.0/16',
+'- [x] 172.16.0.0/12',
+'',
+'> RFC 1918 reserves 10/8, 172.16/12 and 192.168/16.',
+'',
+'## HTTPS uses port 80 by default.',
+'- [ ] True',
+'- [x] False',
+'',
+'> HTTPS uses TCP 443. Port 80 is plain HTTP.',
+'',
+'## What does the following command do?',
+'',
+FENCE+'bash',
+'ping -c 4 example.com',
+FENCE,
+'',
+'A. Sends 4 ICMP echo requests',
+'B. Opens 4 TCP connections',
+'C. Resolves 4 DNS records',
+'D. Traces 4 hops',
+'',
+'Answer: A',
+'Explanation: '+BT+'-c 4'+BT+' limits ping to four ICMP echo requests.',
+'',
+'## Which protocol translates hostnames to IP addresses?',
+'- [ ] DHCP',
+'- [x] DNS',
+'- [ ] ARP',
+'- [ ] NAT',
+'',
+'> DNS maps names such as '+BT+'example.com'+BT+' to IP addresses.'
+].join('\n');
+const HELP=[
+'# Exam title',
+'Optional one-line description.',
+'',
+'## Question text goes in a heading',
+'Extra lines, **bold**, '+BT+'code'+BT+' and code blocks are fine.',
+'- [ ] Wrong choice',
+'- [x] Correct choice (mark 2+ for multi-select)',
+'',
+'> Optional explanation (blockquote).',
+'',
+'## Letter style also works',
+'A. First',
+'B. Second',
+'',
+'Answer: B',
+'Explanation: Why B is right.'
+].join('\n');
+
+/* ---------- state ---------- */
+const S={
+ view:'lib',
+ exams:store.get('exams',[]),
+ attempts:store.get('attempts',[]),
+ set:Object.assign({theme:'dark',shuffleQ:true,shuffleA:true,pass:70,size:'m'},store.get('settings',{})),
+ draft:null,sess:null,res:null,rf:'all',pending:null
+};
+const persist=()=>{store.set('exams',S.exams);store.set('attempts',S.attempts);store.set('settings',S.set)};
+let timer=null;
+
+function applyTheme(){
+ const dark=S.set.theme==='dark'||(S.set.theme==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ document.documentElement.dataset.size=S.set.size;
+ const m=$('meta[name=theme-color]');if(m)m.content=dark?'#050b16':'#06182b';
+}
+if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
+
+/* ---------- ui helpers ---------- */
+const IC={
+ list:'<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>',
+ set:'<svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+ grid:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg>',
+ x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+const NAV=[['lib','Exams',IC.list],['add','Add exam',IC.plus],['set','Settings',IC.set]];
+function navHtml(){return NAV.map(([v,t,i])=>`<button class="tab${S.view===v?' on':''}" data-act="nav" data-v="${v}" ${S.view===v?'aria-current="page"':''}>${i}<span>${t}</span></button>`).join('')}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
+function modal(html){const m=$('#modal');m.innerHTML='<div class="sheet">'+html+'</div>';m.classList.add('on');const f=m.querySelector('input,button');if(f&&f.type!=='radio')f.focus()}
+function closeModal(){$('#modal').classList.remove('on');$('#modal').innerHTML='';S.pending=null}
+function ask(msg,okLabel,fn,danger){S.pending=fn;modal(`<h2>Confirm action</h2><p>${msg}</p><div class="row end"><button class="btn" data-act="mclose">Cancel</button><button class="btn ${danger?'pri danger-fill':'pri'}" data-act="mok">${okLabel}</button></div>`)}
+function go(v){S.view=v;render();window.scrollTo(0,0)}
+const fmtT=s=>{s=Math.max(0,Math.round(s));const m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')};
+
+/* ---------- views ---------- */
+function render(){
+ clearInterval(timer);
+ document.body.dataset.view=S.view;
+ $('#tabs').innerHTML=navHtml();$('#bnav').innerHTML=navHtml();
+ ({lib:vLib,add:vAdd,set:vSet,quiz:vQuiz,res:vRes})[S.view]();
+}
+function vLib(){
+ const app=$('#app');
+ if(!S.exams.length){
+  app.innerHTML=`<div class="card empty"><h1>No exams yet</h1><p class="mut">Turn a Markdown study guide into a private practice exam. Everything stays on this device and works offline.</p><div class="row"><button class="btn pri" data-act="nav" data-v="add">Add exam</button><button class="btn" data-act="sample-save">Try the sample</button></div></div>`;return;
+ }
+ app.innerHTML='<h1>Exams</h1>'+S.exams.map(e=>{
+  const at=S.attempts.filter(a=>a.examId===e.id),last=at[at.length-1],best=at.reduce((m,a)=>Math.max(m,a.pct),0);
+  return `<article class="card exam"><div class="grow"><h3>${esc(e.title)}</h3>${e.desc?`<p class="mut">${esc(e.desc)}</p>`:''}<p class="meta">${e.questions.length} questions${at.length?` · ${at.length} attempt${at.length>1?'s':''} · last ${last.pct}% · best ${best}%`:''}</p></div><div class="row"><button class="btn pri" data-act="start" data-id="${e.id}">Start</button><button class="btn" data-act="edit" data-id="${e.id}">Edit</button><button class="btn ghost danger" data-act="del" data-id="${e.id}">Delete</button></div></article>`;
+ }).join('');
+}
+function vAdd(){
+ const d=S.draft||(S.draft={id:null,md:''});
+ $('#app').innerHTML=`<h1>${d.id?'Edit exam':'Add exam'}</h1><p class="mut">Paste Markdown or load a .md file. Nothing is uploaded anywhere.</p>
+ <div class="row"><label class="btn file">Choose file<input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden></label><button class="btn" data-act="sample">Load sample</button></div>
+ <textarea id="md" spellcheck="false" aria-label="Exam Markdown" placeholder="# My exam&#10;&#10;## Question?&#10;- [ ] Wrong&#10;- [x] Right">${esc(d.md)}</textarea>
+ <div id="pv" class="preview"></div>
+ <div class="row end"><button class="btn" data-act="nav" data-v="lib">Cancel</button><button class="btn pri" data-act="save">Save exam</button></div>
+ <details class="help"><summary>Markdown format guide</summary><p class="mut">Each <code>##</code> heading is a question. Mark right answers with <code>[x]</code> (several = multi-select), or use letters with an <code>Answer:</code> line.</p><pre><code>${esc(HELP)}</code></pre></details>`;
+ preview();
+}
+function preview(){
+ const el=$('#pv');if(!el)return;const t=$('#md').value;S.draft.md=t;
+ if(!t.trim()){el.className='preview';el.textContent='Nothing to preview yet.';return}
+ const p=parse(t);
+ if(!p.qs.length){el.className='preview err';el.textContent='No valid questions found. Each question needs a ## heading and at least 2 choices with one marked [x].';return}
+ el.className='preview';
+ el.innerHTML=`<b>${esc(p.title||'Untitled exam')}</b> — ${p.qs.length} question${p.qs.length>1?'s':''} found${p.skipped?`, ${p.skipped} skipped`:''}${p.warn.length?'<ul>'+p.warn.map(w=>`<li>${esc(w)}</li>`).join('')+'</ul>':''}`;
+}
+function vSet(){
+ const s=S.set,sel=(v,o)=>v===o?'selected':'';
+ $('#app').innerHTML=`<h1>Settings</h1>
+ <div class="card">
+  <div class="setrow"><label for="s-theme">Theme</label><select id="s-theme" data-set="theme"><option value="auto" ${sel(s.theme,'auto')}>Auto</option><option value="light" ${sel(s.theme,'light')}>Light</option><option value="dark" ${sel(s.theme,'dark')}>Dark</option></select></div>
+  <div class="setrow"><label for="s-size">Text size</label><select id="s-size" data-set="size"><option value="s" ${sel(s.size,'s')}>Small</option><option value="m" ${sel(s.size,'m')}>Medium</option><option value="l" ${sel(s.size,'l')}>Large</option></select></div>
+  <div class="setrow"><label for="s-sq">Shuffle question order</label><span class="sw"><input type="checkbox" id="s-sq" data-set="shuffleQ" ${s.shuffleQ?'checked':''}><span></span></span></div>
+  <div class="setrow"><label for="s-sa">Shuffle answer choices</label><span class="sw"><input type="checkbox" id="s-sa" data-set="shuffleA" ${s.shuffleA?'checked':''}><span></span></span></div>
+  <div class="setrow"><label for="s-pass">Pass mark (%)</label><input type="number" id="s-pass" data-set="pass" min="1" max="100" inputmode="numeric" value="${s.pass}"></div>
+ </div>
+ <div class="card"><h2>Your data</h2><p class="mut">Exams and scores are stored only in this browser. Make a backup before clearing browser data.</p>
+  <div class="row"><button class="btn" data-act="backup-copy">Copy backup</button><button class="btn" data-act="backup-restore">Restore…</button></div>
+  <div class="row" style="margin-top:.6rem"><button class="btn danger" data-act="clr-hist">Clear score history</button><button class="btn danger" data-act="clr-all">Delete everything</button></div></div>
+ <p class="mut" style="text-align:center"><small>TuXisStudy · works offline once loaded · add to Home Screen for an app-like feel</small></p>`;
+}
+
+/* ---------- exam sessions ---------- */
+function openStart(id){
+ const e=S.exams.find(x=>x.id===id);if(!e)return;const n=e.questions.length;
+ modal(`<h2>Start exam</h2><p class="mut">${esc(e.title)}</p>
+ <div class="seg" role="radiogroup" aria-label="Mode"><label><input type="radio" name="mode" value="exam" checked><span>Exam<small>Review answers at the end</small></span></label><label><input type="radio" name="mode" value="study"><span>Study<small>Instant feedback</small></span></label></div>
+ <label class="fld" for="sn">Questions in this attempt<input id="sn" type="number" inputmode="numeric" min="1" max="${n}" value="${n}"><small class="mut">Chosen randomly. Default is the complete exam (${n}).</small></label>
+ <label class="fld" id="tl" for="st">Time limit in minutes (0 = none)<input id="st" type="number" inputmode="numeric" min="0" max="600" value="0"></label>
+ <div class="row end"><button class="btn" data-act="mclose">Cancel</button><button class="btn pri" data-act="go" data-id="${id}">Start exam</button></div>`);
+}
+function begin(exam,mode,pool,limitMin){
+ pool=S.set.shuffleQ?shuffle(pool):pool.slice().sort((a,b)=>a-b);
+ const items=pool.map(qi=>{
+  const q=exam.questions[qi];let order=q.choices.map((_,k)=>k);
+  if(S.set.shuffleA&&!q.choices.some(c=>/\b(all|none|both)\s+of\s+the\s+above\b|\ball\s+of\s+these\b/i.test(c.t)))order=shuffle(order);
+  return{qi,order,sel:[],checked:false,flag:false};
+ });
+ S.sess={exam,mode,items,i:0,t0:Date.now(),limit:limitMin*60,deadline:limitMin?Date.now()+limitMin*60000:0};
+ S.view='quiz';render();window.scrollTo(0,0);
+}
+const okSet=q=>q.choices.map((c,k)=>c.ok?k:-1).filter(k=>k>=0);
+const isRight=(it,q)=>{const c=okSet(q);return it.sel.length===c.length&&c.every(k=>it.sel.includes(k))};
+function vQuiz(){
+ const s=S.sess,it=s.items[s.i],q=s.exam.questions[it.qi],n=s.items.length,study=s.mode==='study',locked=study&&it.checked,last=s.i===n-1;
+ const need=okSet(q).length;
+ const opts=it.order.map((k,pos)=>{
+  const c=q.choices[k],sel=it.sel.includes(k);let cls='opt';if(sel)cls+=' sel';
+  if(locked){if(c.ok)cls+=' ok';else if(sel)cls+=' bad'}
+  return `<button class="${cls}" data-act="pick" data-k="${k}" aria-pressed="${sel}" ${locked?'disabled':''}><span class="ltr">${String.fromCharCode(65+pos)}</span><span class="txt">${inline(c.t)}</span>${locked&&c.ok?'<span class="mk">✓</span>':locked&&sel?'<span class="mk">✗</span>':''}</button>`;
+ }).join('');
+ let fb='';
+ if(locked){const r=isRight(it,q);fb=`<div class="banner ${r?'ok':'bad'}">${r?'Correct!':'Incorrect'}</div>${q.expl?`<div class="expl">${md(q.expl)}</div>`:''}`}
+ $('#app').innerHTML=`
+ <div class="qh" style="margin:-1rem calc(-1rem - env(safe-area-inset-right)) 0 calc(-1rem - env(safe-area-inset-left))"><button class="btn" data-act="quit" aria-label="Quit">${IC.x}</button><div class="ttl">${s.i+1} / ${n} · ${study?'Study':'Exam'}</div>${s.deadline?'<b id="tm">--:--</b>':''}${study?'':`<button class="btn" data-act="grid" aria-label="Question list">${IC.grid}</button>`}</div>
+ <div class="prog" style="margin:0 calc(-1rem - env(safe-area-inset-right)) 1rem calc(-1rem - env(safe-area-inset-left))"><i style="width:${(s.i+(locked?1:0))/n*100}%"></i></div>
+ <div class="card"><div class="qtxt">${md(q.q)}</div><p class="hint">${need>1?`Select ${need} answers`:'Select one answer'}</p>${opts}${fb}</div>
+ <div class="abar"><div class="in">
+  ${study?'':`<button class="btn sm" data-act="prev" ${s.i===0?'disabled':''}>← Prev</button>`}
+  <button class="btn sm ${it.flag?'flagon':''}" data-act="flag" aria-pressed="${it.flag}">⚑${it.flag?' Flagged':''}</button>
+  ${study&&!it.checked?`<button class="btn pri" data-act="check" ${it.sel.length?'':'disabled'}>Check</button>`:
+    `<button class="btn pri" data-act="next">${last?'Finish':'Next →'}</button>`}
+ </div></div>`;
+ if(s.deadline){clearInterval(timer);const tick=()=>{const r=Math.ceil((s.deadline-Date.now())/1000),el=$('#tm');if(el)el.textContent=fmtT(r);if(r<=0){clearInterval(timer);toast('Time is up');finish()}};tick();timer=setInterval(tick,500)}
+}
+function finish(){
+ const s=S.sess;if(!s)return;clearInterval(timer);
+ let correct=0,unans=0;
+ s.items.forEach(it=>{const q=s.exam.questions[it.qi];if(!it.sel.length)unans++;if(isRight(it,q))correct++});
+ const total=s.items.length,pct=Math.round(correct/total*100),secs=(Date.now()-s.t0)/1000;
+ S.res={exam:s.exam,mode:s.mode,items:s.items,total,correct,pct,secs,unans,flagged:s.items.filter(i=>i.flag).length};
+ S.attempts.push({examId:s.exam.id,date:Date.now(),mode:s.mode,total,correct,pct});
+ persist();S.sess=null;S.rf='all';go('res');
+}
+function vRes(){
+ const r=S.res,pass=r.pct>=S.set.pass;
+ const wrong=r.items.filter(it=>!isRight(it,r.exam.questions[it.qi]));
+ const f=S.rf;
+ const list=r.items.map((it,n)=>({it,n})).filter(({it})=>f==='all'||(f==='wrong'&&!isRight(it,r.exam.questions[it.qi]))||(f==='flag'&&it.flag));
+ const chip=(k,t)=>`<button class="chip ${f===k?'on':''}" data-act="filter" data-f="${k}">${t}</button>`;
+ $('#app').innerHTML=`
+ <div class="card score"><div class="mut">${esc(r.exam.title)} · ${r.mode==='study'?'Study':'Exam'}</div><div class="big ${pass?'pass':'fail'}">${r.pct}%</div><b class="${pass?'pass':'fail'}">${pass?'Passed':'Not passed'}</b> <span class="mut">(pass mark ${S.set.pass}%)</span>
+  <div class="stats"><div><b>${r.correct}/${r.total}</b>correct</div><div><b>${r.unans}</b>unanswered</div><div><b>${fmtT(r.secs)}</b>time</div></div>
+  <div class="row" style="justify-content:center;margin-top:1rem"><button class="btn pri" data-act="retake">Retake</button>${wrong.length?`<button class="btn" data-act="retry-wrong">Retry ${wrong.length} missed</button>`:''}<button class="btn" data-act="nav" data-v="lib">Done</button></div></div>
+ <h2>Review</h2><div class="chips">${chip('all','All ('+r.total+')')}${chip('wrong','Missed ('+wrong.length+')')}${chip('flag','Flagged ('+r.flagged+')')}</div>
+ ${list.length?list.map(({it,n})=>{
+  const q=r.exam.questions[it.qi],ok=isRight(it,q),na=!it.sel.length;
+  return `<article class="card rv"><div class="qtxt"><b>${n+1}.</b>${it.flag?' ⚑':''} <span class="tag ${na?'na':ok?'ok':'bad'}">${na?'Unanswered':ok?'Correct':'Incorrect'}</span>${md(q.q)}</div>${it.order.map((k,pos)=>{const c=q.choices[k],sel=it.sel.includes(k);return `<div class="opt ${c.ok?'ok':sel?'bad':''}"><span class="ltr">${String.fromCharCode(65+pos)}</span><span class="txt">${inline(c.t)}</span>${sel?'<span class="you">your answer</span>':''}<span class="mk">${c.ok?'✓':sel?'✗':''}</span></div>`}).join('')}${q.expl?`<div class="expl">${md(q.expl)}</div>`:''}</article>`}).join(''):'<p class="mut">Nothing in this filter.</p>'}`;
+}
+
+/* ---------- actions ---------- */
+function act(a,t){
+ const s=S.sess;
+ switch(a){
+  case'nav':if(t.dataset.v==='add'&&S.view!=='add')S.draft={id:null,md:''};go(t.dataset.v);break;
+  case'mclose':closeModal();break;
+  case'mok':{const f=S.pending;closeModal();if(f)f()}break;
+  case'sample':S.draft.md=SAMPLE;$('#md').value=SAMPLE;preview();break;
+  case'sample-save':saveExam(SAMPLE,null);break;
+  case'save':saveExam($('#md').value,S.draft.id);break;
+  case'start':openStart(t.dataset.id);break;
+  case'edit':{const e=S.exams.find(x=>x.id===t.dataset.id);if(e){S.draft={id:e.id,md:e.md};go('add')}}break;
+  case'del':{const id=t.dataset.id,e=S.exams.find(x=>x.id===id);ask(`Delete “${esc(e.title)}” and its scores? This cannot be undone.`,'Delete',()=>{S.exams=S.exams.filter(x=>x.id!==id);S.attempts=S.attempts.filter(a=>a.examId!==id);persist();render();toast('Exam deleted')},true)}break;
+  case'go':{
+   const e=S.exams.find(x=>x.id===t.dataset.id),mode=(document.querySelector('input[name=mode]:checked')||{}).value||'exam';
+   let n=parseInt($('#sn').value,10);if(!(n>=1))n=e.questions.length;n=Math.min(n,e.questions.length);
+   const lim=mode==='exam'?Math.max(0,parseInt($('#st').value,10)||0):0;
+   closeModal();begin(e,mode,shuffle(e.questions.map((_,i)=>i)).slice(0,n),lim);
+  }break;
+  case'pick':{
+   const it=s.items[s.i],q=s.exam.questions[it.qi],k=+t.dataset.k;
+   if(s.mode==='study'&&it.checked)break;
+   if(q.multi){it.sel=it.sel.includes(k)?it.sel.filter(x=>x!==k):it.sel.concat(k)}
+   else it.sel=[k];
+   const y=window.scrollY;render();window.scrollTo(0,y);
+  }break;
+  case'check':if(s.items[s.i].sel.length){s.items[s.i].checked=true;const y=window.scrollY;render();window.scrollTo(0,y)}break;
+  case'flag':s.items[s.i].flag=!s.items[s.i].flag;{const y=window.scrollY;render();window.scrollTo(0,y)}break;
+  case'prev':if(s.i>0){s.i--;render();window.scrollTo(0,0)}break;
+  case'next':
+   if(s.i<s.items.length-1){s.i++;render();window.scrollTo(0,0)}
+   else if(s.mode==='study')finish();else confirmFinish();
+   break;
+  case'grid':openGrid();break;
+  case'goto':closeModal();s.i=+t.dataset.i;render();window.scrollTo(0,0);break;
+  case'finish':closeModal();finish();break;
+  case'quit':ask('Leave this attempt? Your progress will be lost.','Leave',()=>{clearInterval(timer);S.sess=null;go('lib')},true);break;
+  case'filter':S.rf=t.dataset.f;render();break;
+  case'retake':{const r=S.res;begin(r.exam,r.mode,r.items.map(i=>i.qi),0)}break;
+  case'retry-wrong':{const r=S.res;begin(r.exam,r.mode,r.items.filter(it=>!isRight(it,r.exam.questions[it.qi])).map(i=>i.qi),0)}break;
+  case'backup-copy':{const j=backup();(navigator.clipboard?navigator.clipboard.writeText(j):Promise.reject()).then(()=>toast('Backup copied')).catch(()=>showBackup(j))}break;
+  case'backup-restore':modal(`<h2>Restore backup</h2><p class="mut">Paste a TuXisStudy backup. This replaces current exams, scores and settings.</p><textarea id="rb" style="min-height:30vh" aria-label="Backup JSON"></textarea><div class="row end"><button class="btn" data-act="mclose">Cancel</button><button class="btn pri" data-act="restore">Restore</button></div>`);break;
+  case'restore':try{const d=JSON.parse($('#rb').value);if(!Array.isArray(d.exams))throw 0;S.exams=d.exams;S.attempts=Array.isArray(d.attempts)?d.attempts:[];Object.assign(S.set,d.settings||{});persist();applyTheme();closeModal();render();toast('Backup restored')}catch(e){toast('That is not a valid backup')}break;
+  case'clr-hist':ask('Clear all score history?','Clear',()=>{S.attempts=[];persist();toast('History cleared')},true);break;
+  case'clr-all':ask('Delete all exams, scores and settings from this device?','Delete everything',()=>{S.exams=[];S.attempts=[];persist();toast('All data deleted');go('lib')},true);break;
+ }
+}
+function saveExam(text,id){
+ const p=parse(text);
+ if(!p.qs.length){toast('No valid questions found');return}
+ const old=id&&S.exams.find(x=>x.id===id);
+ const ex={id:id||uid(),title:p.title||'Untitled exam',desc:p.desc,md:text,questions:p.qs,updated:Date.now()};
+ if(old)S.exams[S.exams.indexOf(old)]=ex;else S.exams.push(ex);
+ persist();S.draft=null;go('lib');toast(`Saved · ${p.qs.length} questions${p.skipped?`, ${p.skipped} skipped`:''}`);
+}
+function openGrid(){
+ const s=S.sess;
+ const un=s.items.filter(i=>!i.sel.length).length;
+ modal(`<h2>Questions</h2><p class="mut">${s.items.length-un} answered · ${un} unanswered · ${s.items.filter(i=>i.flag).length} flagged</p><div class="grid">${s.items.map((it,i)=>`<button class="${it.sel.length?'ans':''} ${i===s.i?'cur':''} ${it.flag?'fl':''}" data-act="goto" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div><div class="row end"><button class="btn" data-act="mclose">Close</button><button class="btn pri" data-act="finish">Finish exam</button></div>`);
+}
+function confirmFinish(){
+ const s=S.sess,un=s.items.filter(i=>!i.sel.length).length;
+ modal(`<h2>Finish exam?</h2><p>${un?`You have <b>${un}</b> unanswered question${un>1?'s':''}.`:'All questions are answered.'} Submit for scoring?</p><div class="row end"><button class="btn" data-act="mclose">Keep working</button><button class="btn pri" data-act="finish">Submit</button></div>`);
+}
+const backup=()=>JSON.stringify({app:'studymd',v:1,exams:S.exams,attempts:S.attempts,settings:S.set});
+function showBackup(j){modal(`<h2>Backup</h2><p class="mut">Select all and copy this text, then store it somewhere safe.</p><textarea id="bk" readonly style="min-height:30vh">${esc(j)}</textarea><div class="row end"><button class="btn pri" data-act="mclose">Close</button></div>`);const t=$('#bk');if(t){t.focus();t.select()}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ if(e.target.id==='modal'){closeModal();return}
+ const t=e.target.closest('[data-act]');if(t)act(t.dataset.act,t);
+});
+document.addEventListener('input',e=>{if(e.target.id==='md')preview()});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.name==='mode'){const tl=$('#tl');if(tl)tl.style.display=t.value==='study'?'none':''}
+ if(t.dataset&&t.dataset.set){
+  const k=t.dataset.set;S.set[k]=t.type==='checkbox'?t.checked:(k==='pass'?Math.min(100,Math.max(1,parseInt(t.value,10)||70)):t.value);
+  persist();applyTheme();
+ }
+ if(t.id==='file'&&t.files&&t.files[0]){
+  const f=t.files[0],rd=new FileReader();
+  rd.onload=()=>{let x=String(rd.result);if(!/^\s*#\s/m.test(x))x='# '+f.name.replace(/\.[^.]+$/,'')+'\n'+x;S.draft.md=x;$('#md').value=x;preview()};
+  rd.onerror=()=>toast('Could not read that file');
+  rd.readAsText(f);
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('#modal').classList.contains('on')){closeModal();return}
+ if(S.view!=='quiz'||!S.sess||$('#modal').classList.contains('on'))return;
+ if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||'')))return;
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const s=S.sess,it=s.items[s.i];
+ const key=e.key.toLowerCase();
+ const idx='abcdefgh'.indexOf(key),num=/^[1-8]$/.test(key)?+key-1:-1,pos=idx>=0&&key.length===1?idx:num;
+ if(pos>=0&&pos<it.order.length){act('pick',{dataset:{k:it.order[pos]}});e.preventDefault();return}
+ if(key==='enter'&&e.target.tagName!=='BUTTON'){const b=$('.abar .btn.pri:not(:disabled)');if(b)b.click();e.preventDefault()}
+ else if(key==='arrowright'&&s.mode==='exam'&&s.i<s.items.length-1)act('next');
+ else if(key==='arrowleft'&&s.mode==='exam')act('prev');
+ else if(key==='f')act('flag');
+});
+
+applyTheme();render();
+</script>
+</body>
+</html>
